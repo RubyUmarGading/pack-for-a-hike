@@ -1,0 +1,1 @@
+# pack-for-a-hike
