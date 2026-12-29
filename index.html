@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pack for a Hike! — Kindergarten English Game</title>
+  <!-- Kid-friendly rounded Google Fonts with safe system fallbacks -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --outline: #3B2518;
+      --sky-top: #5DC4FF;
+      --sky-mid: #B8EAFF;
+      --sky-bot: #F4FCFF;
+      --hill-far: #80DA84;
+      --hill-mid: #5AC968;
+      --hill-near: #42B454;
+      --sun: #FFE047;
+      --card-bg: rgba(255, 253, 246, 0.96);
+      --accent-green: #24C95F;
+      --accent-green-dark: #189645;
+      --accent-orange: #FF7842;
+      --accent-orange-dark: #D65222;
+      --accent-blue: #239DF2;
+      --accent-blue-dark: #1678BF;
+      --accent-yellow: #FFD23F;
+      --accent-pink: #FF6B9D;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Fredoka', ui-rounded, 'Nunito', 'Comic Sans MS', system-ui, -apple-system, sans-serif;
+      color: var(--outline);
+      background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 52%, var(--hill-far) 52.1%, var(--hill-near) 100%);
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    /* ==================== GAME STAGE ==================== */
+    #app {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scenery-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .cloud {
+      animation: drift linear infinite;
+      transform-origin: center;
+    }
+    .cloud-1 { animation-duration: 48s; }
+    .cloud-2 { animation-duration: 64s; animation-delay: -18s; }
+    .cloud-3 { animation-duration: 56s; animation-delay: -32s; }
+    @keyframes drift {
+      from { transform: translateX(-180px); }
+      to { transform: translateX(1380px); }
+    }
+
+    .sun-rays {
+      transform-origin: 1065px 104px;
+      animation: slowSpin 38s linear infinite;
+    }
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* ==================== TOP HUD BAR ==================== */
+    .hud-bar {
+      position: relative;
+      z-index: 30;
+      margin: 10px 12px 0;
+      padding: 8px 12px;
+      background: rgba(255, 253, 246, 0.93);
+      backdrop-filter: blur(8px);
+      border: 3px solid var(--outline);
+      border-radius: 22px;
+      box-shadow: 0 5px 0 rgba(59, 37, 24, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .checklist-tray {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      background: #F4EDE2;
+      border: 2.5px solid #D7C6B3;
+      border-radius: 16px;
+      padding: 4px 6px;
+      overflow: hidden;
+    }
+
+    .check-slot {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      border: 2px solid transparent;
+      background: rgba(255,255,255,0.65);
+      cursor: default;
+      padding: 0;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.25s, border-color 0.25s;
+    }
+
+    .check-slot svg.mini-icon {
+      width: 30px;
+      height: 30px;
+      filter: grayscale(1) opacity(0.3) brightness(0.75);
+      transition: filter 0.3s ease, transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .check-slot.packed {
+      background: #E2FFEC;
+      border-color: var(--accent-green);
+      cursor: pointer;
+      transform: scale(1.06);
+    }
+
+    .check-slot.packed:hover {
+      transform: scale(1.14);
+    }
+
+    .check-slot.packed svg.mini-icon {
+      filter: none;
+    }
+
+    /* Tiny replay speaker badge on packed checklist items */
+    .replay-badge {
+      position: absolute;
+      right: -4px;
+      bottom: -4px;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 2px solid #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 2px 3px rgba(0,0,0,0.2);
+    }
+
+    .check-slot.packed .replay-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .progress-pill {
+      background: var(--accent-yellow);
+      border: 2.5px solid var(--outline);
+      border-radius: 14px;
+      padding: 4px 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.1;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.16);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .mode-toggle {
+      display: flex;
+      background: #E8DEC9;
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      padding: 2px;
+      gap: 2px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--outline);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      white-space: nowrap;
+    }
+
+    .mode-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 2px 0 rgba(59, 37, 24, 0.2);
+    }
+
+    .icon-btn {
+      border: 2.5px solid var(--outline);
+      background: #fff;
+      color: var(--outline);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.16);
+      transition: transform 0.12s, background 0.2s;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(59, 37, 24, 0.16);
+    }
+
+    .icon-btn.voice-pill {
+      background: #FFF3C4;
+    }
+    .icon-btn.voice-pill:hover {
+      background: #FFE894;
+    }
+
+    .icon-btn.off {
+      background: #F1E8DF;
+      color: #8C7768;
+      opacity: 0.82;
+    }
+
+    /* ==================== LISTEN & FIND PROMPT BANNER ==================== */
+    #listen-banner {
+      position: absolute;
+      top: 78px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 28;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: #FFFDF7;
+      border: 3.5px solid var(--outline);
+      border-radius: 999px;
+      padding: 6px 14px 6px 7px;
+      box-shadow: 0 6px 0 rgba(59, 37, 24, 0.16);
+      opacity: 0;
+      transition: opacity 0.25s, transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #listen-banner.visible {
+      display: flex;
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .speaker-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 3px solid var(--outline);
+      background: var(--accent-yellow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.18);
+      flex-shrink: 0;
+      animation: softPulse 2.4s ease-in-out infinite;
+      transition: transform 0.15s;
+    }
+    @keyframes softPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .speaker-btn:active { transform: scale(0.93); animation: none; }
+
+    .listen-text {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--outline);
+      white-space: nowrap;
+    }
+
+    .listen-word {
+      color: var(--accent-orange-dark);
+      text-decoration: underline wavy var(--accent-yellow);
+      text-underline-offset: 4px;
+    }
+
+    /* ==================== PLAYFIELD ==================== */
+    #playfield {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    #backpack-zone {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      transform: translate(-50%, -50%);
+      width: clamp(195px, 27vw, 315px);
+      height: clamp(210px, 31vw, 340px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 12;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .drop-ring {
+      position: absolute;
+      inset: -14px;
+      border-radius: 50%;
+      border: 5px dashed rgba(255, 224, 71, 0);
+      background: radial-gradient(circle, rgba(255, 232, 128, 0) 40%, rgba(255, 232, 128, 0) 75%);
+      transition: all 0.22s ease;
+      pointer-events: none;
+    }
+
+    #backpack-zone.hover-active {
+      transform: translate(-50%, -50%) scale(1.07);
+    }
+
+    #backpack-zone.hover-active .drop-ring {
+      border-color: #FFE047;
+      background: radial-gradient(circle, rgba(255, 232, 128, 0.44) 35%, rgba(255, 232, 128, 0) 74%);
+      animation: ringPulse 0.85s ease-in-out infinite alternate;
+    }
+    @keyframes ringPulse {
+      from { transform: scale(0.97); opacity: 0.8; }
+      to { transform: scale(1.06); opacity: 1; }
+    }
+
+    #backpack-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+      filter: drop-shadow(0 14px 18px rgba(59, 37, 24, 0.22));
+    }
+
+    #bp-flap-group {
+      transform-origin: 150px 88px;
+      transition: transform 0.26s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    #backpack-zone.hover-active #bp-flap-group {
+      transform: translateY(-12px) rotate(-16deg) scaleY(0.86);
+    }
+
+    .bp-bounce {
+      animation: bpSquash 0.52s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes bpSquash {
+      0% { transform: translate(-50%, -50%) scale(1, 1); }
+      28% { transform: translate(-50%, -46%) scale(1.13, 0.87); }
+      58% { transform: translate(-50%, -55%) scale(0.95, 1.08); }
+      100% { transform: translate(-50%, -50%) scale(1, 1); }
+    }
+
+    .bp-wobble {
+      animation: bpWobble 0.48s ease-in-out;
+    }
+    @keyframes bpWobble {
+      0%, 100% { transform: translate(-50%, -50%) rotate(0deg); }
+      20% { transform: translate(-53%, -50%) rotate(-5deg); }
+      45% { transform: translate(-47%, -50%) rotate(5deg); }
+      70% { transform: translate(-52%, -50%) rotate(-3deg); }
+    }
+
+    /* Speech Bubble above Backpack */
+    #speech-bubble {
+      position: absolute;
+      top: -16px;
+      left: 50%;
+      transform: translate(-50%, -100%) scale(0.5);
+      background: #FFFDF7;
+      border: 3.5px solid var(--outline);
+      border-radius: 22px;
+      padding: 8px 16px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--outline);
+      white-space: nowrap;
+      box-shadow: 0 6px 0 rgba(59, 37, 24, 0.16);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.2s;
+      z-index: 45;
+    }
+    #speech-bubble::after {
+      content: '';
+      position: absolute;
+      bottom: -11px;
+      left: 50%;
+      transform: translateX(-50%) rotate(45deg);
+      width: 16px;
+      height: 16px;
+      background: #FFFDF7;
+      border-right: 3.5px solid var(--outline);
+      border-bottom: 3.5px solid var(--outline);
+    }
+    #speech-bubble.show {
+      opacity: 1;
+      transform: translate(-50%, -100%) scale(1);
+    }
+    #speech-bubble.good { background: #E6FFED; color: #166534; }
+    #speech-bubble.good::after { background: #E6FFED; }
+    #speech-bubble.oops { background: #FFF0EB; color: #9A3412; }
+    #speech-bubble.oops::after { background: #FFF0EB; }
+
+    /* ==================== DRAGGABLE STICKER OBJECTS ==================== */
+    .game-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: clamp(82px, 11.2vw, 128px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      z-index: 20;
+      transform-origin: center center;
+      will-change: transform;
+      transition: opacity 0.25s ease;
+    }
+
+    .game-item.returning {
+      transition: left 0.42s cubic-bezier(0.34, 1.45, 0.64, 1), top 0.42s cubic-bezier(0.34, 1.45, 0.64, 1), transform 0.3s ease;
+    }
+
+    .game-item.dragging {
+      cursor: grabbing;
+      z-index: 60 !important;
+      filter: drop-shadow(0 18px 18px rgba(59, 37, 24, 0.28));
+    }
+
+    .game-item.packed {
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.34s cubic-bezier(0.55, 0.055, 0.675, 0.19), opacity 0.28s ease;
+    }
+
+    .sticker-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter:
+        drop-shadow(0 0 0 #fff)
+        drop-shadow(3px 0 0 #fff)
+        drop-shadow(-3px 0 0 #fff)
+        drop-shadow(0 3px 0 #fff)
+        drop-shadow(0 -3px 0 #fff)
+        drop-shadow(0 6px 8px rgba(59, 37, 24, 0.18));
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .game-item:hover:not(.dragging) .sticker-wrap {
+      transform: scale(1.08);
+    }
+
+    .sticker-wrap svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .item-label {
+      margin-top: 2px;
+      padding: 2px 9px;
+      background: rgba(255, 253, 247, 0.96);
+      border: 2.5px solid var(--outline);
+      border-radius: 999px;
+      font-size: clamp(0.74rem, 1.15vw, 0.96rem);
+      font-weight: 700;
+      color: var(--outline);
+      line-height: 1.2;
+      white-space: nowrap;
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.14);
+      pointer-events: none;
+    }
+
+    .item-wiggle .sticker-wrap {
+      animation: wigglePop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes wigglePop {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.16) rotate(-10deg); }
+      55% { transform: scale(1.12) rotate(9deg); }
+      80% { transform: scale(1.05) rotate(-4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .hint-glow .sticker-wrap {
+      animation: hintShimmer 0.75s ease-in-out infinite alternate;
+    }
+    @keyframes hintShimmer {
+      from {
+        filter:
+          drop-shadow(0 0 0 #fff)
+          drop-shadow(3px 0 0 #fff)
+          drop-shadow(-3px 0 0 #fff)
+          drop-shadow(0 3px 0 #fff)
+          drop-shadow(0 -3px 0 #fff)
+          drop-shadow(0 0 12px #FFD23F);
+        transform: scale(1.02) rotate(-5deg);
+      }
+      to {
+        filter:
+          drop-shadow(0 0 0 #fff)
+          drop-shadow(3px 0 0 #fff)
+          drop-shadow(-3px 0 0 #fff)
+          drop-shadow(0 3px 0 #fff)
+          drop-shadow(0 -3px 0 #fff)
+          drop-shadow(0 0 26px #FFE047);
+        transform: scale(1.16) rotate(5deg);
+      }
+    }
+
+    /* Sparkle burst particles */
+    .sparkle-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 55;
+      overflow: hidden;
+    }
+    .sparkle {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      animation: burst 0.72s ease-out forwards;
+    }
+    @keyframes burst {
+      0% { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+      100% { transform: translate(var(--dx), var(--dy)) scale(1.22) rotate(150deg); opacity: 0; }
+    }
+
+    /* ==================== OVERLAYS & MODALS ==================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(20, 62, 82, 0.3);
+      backdrop-filter: blur(5px);
+      transition: opacity 0.25s ease;
+    }
+
+    .overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .modal-card {
+      position: relative;
+      width: 100%;
+      max-width: 560px;
+      background: var(--card-bg);
+      border: 5px solid var(--outline);
+      border-radius: 34px;
+      padding: 26px 22px 24px;
+      text-align: center;
+      box-shadow: 0 14px 0 rgba(59, 37, 24, 0.18), 0 24px 48px rgba(0,0,0,0.18);
+      animation: modalPop 0.42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes modalPop {
+      from { transform: scale(0.86) translateY(18px); opacity: 0; }
+      to { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    .game-title {
+      margin: 0 0 6px;
+      font-size: clamp(2rem, 5.5vw, 3rem);
+      font-weight: 700;
+      line-height: 1.05;
+      color: var(--accent-orange);
+      text-shadow: 0 3px 0 var(--outline);
+    }
+
+    .subtitle {
+      margin: 0 0 14px;
+      font-size: clamp(1rem, 2.4vw, 1.16rem);
+      font-weight: 700;
+      color: #6B4D3B;
+    }
+
+    .preview-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin: 10px 0 16px;
+      padding: 10px;
+      background: #F4EDE2;
+      border: 3px solid #DFCFC0;
+      border-radius: 22px;
+    }
+
+    .preview-mini {
+      width: clamp(46px, 9vw, 60px);
+      height: clamp(46px, 9vw, 60px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatMini 2.6s ease-in-out infinite;
+    }
+    .preview-mini:nth-child(even) { animation-delay: -1.3s; }
+    @keyframes floatMini {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .start-mode-row {
+      display: inline-flex;
+      background: #EFE5D6;
+      border: 3px solid var(--outline);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+      margin-bottom: 18px;
+    }
+    .start-mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--outline);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 7px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+    .start-mode-btn.active {
+      background: var(--accent-blue);
+      color: #fff;
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.2);
+    }
+
+    .big-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border: 4px solid var(--outline);
+      background: var(--accent-green);
+      color: #fff;
+      font-family: inherit;
+      font-size: clamp(1.22rem, 3vw, 1.5rem);
+      font-weight: 700;
+      padding: 13px 34px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 7px 0 var(--accent-green-dark), 0 10px 20px rgba(0,0,0,0.16);
+      transition: transform 0.14s, box-shadow 0.14s;
+    }
+    .big-btn:hover { transform: translateY(-2px) scale(1.03); }
+    .big-btn:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--accent-green-dark); }
+
+    .big-btn.secondary {
+      background: var(--accent-blue);
+      box-shadow: 0 6px 0 var(--accent-blue-dark), 0 8px 16px rgba(0,0,0,0.14);
+      font-size: clamp(1.02rem, 2.5vw, 1.2rem);
+      padding: 11px 22px;
+    }
+    .big-btn.secondary:active { box-shadow: 0 2px 0 var(--accent-blue-dark); }
+
+    /* Voice Settings Modal */
+    .voice-modal {
+      max-width: 440px;
+      text-align: left;
+      padding: 22px 22px 20px;
+    }
+    .voice-modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .voice-modal-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--outline);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .close-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 3px solid var(--outline);
+      background: #FFE5E5;
+      color: var(--outline);
+      font-size: 1.1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #6B4D3B;
+      margin-bottom: 6px;
+    }
+    .voice-select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--outline);
+      padding: 10px 12px;
+      border: 3px solid var(--outline);
+      border-radius: 14px;
+      background: #FFFDF7;
+      outline: none;
+    }
+    .pill-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+    }
+    .setting-pill {
+      border: 2.5px solid var(--outline);
+      background: #F4EDE2;
+      color: var(--outline);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      padding: 8px 6px;
+      border-radius: 14px;
+      cursor: pointer;
+      transition: background 0.18s, transform 0.12s;
+    }
+    .setting-pill.active {
+      background: var(--accent-yellow);
+      box-shadow: 0 3px 0 rgba(59, 37, 24, 0.18);
+      transform: translateY(-1px);
+    }
+    .voice-tip {
+      margin: 8px 0 14px;
+      padding: 8px 11px;
+      background: #EBF7FF;
+      border: 2px solid #9AD3FA;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #1F5B88;
+      line-height: 1.3;
+    }
+    .voice-tip.hidden { display: none; }
+
+    /* Victory Review */
+    .victory-backpack {
+      width: 112px;
+      height: 112px;
+      margin: -8px auto 4px;
+      filter: drop-shadow(0 8px 10px rgba(59, 37, 24, 0.2));
+      animation: bpVictoryBounce 1.7s ease-in-out infinite;
+    }
+    @keyframes bpVictoryBounce {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-7px) rotate(2deg); }
+    }
+    .review-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 14px 0 18px;
+    }
+    .review-card {
+      background: #FFF;
+      border: 3px solid var(--outline);
+      border-radius: 18px;
+      padding: 8px 6px 6px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      box-shadow: 0 4px 0 rgba(59, 37, 24, 0.14);
+      transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s;
+    }
+    .review-card:hover { transform: scale(1.05); }
+    .review-card.speaking {
+      background: #FFF3BF;
+      border-color: var(--accent-orange);
+      transform: scale(1.1);
+    }
+    .review-card svg { width: 54px; height: 54px; }
+    .review-card span { font-size: 0.92rem; font-weight: 700; color: var(--outline); }
+    .victory-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 95;
+    }
+
+    @media (max-width: 720px) {
+      .hud-bar { margin: 6px 8px 0; padding: 6px 8px; gap: 6px; border-radius: 18px; }
+      .checklist-tray { gap: 3px; padding: 3px 4px; }
+      .check-slot { width: 28px; height: 28px; }
+      .check-slot svg.mini-icon { width: 22px; height: 22px; }
+      .replay-badge { width: 13px; height: 13px; }
+      .progress-pill { display: none; }
+      .mode-btn { font-size: 0.74rem; padding: 4px 7px; }
+      .icon-btn { height: 32px; min-width: 32px; padding: 0 7px; font-size: 0.75rem; }
+      .voice-label { display: none; }
+      #listen-banner { top: 62px; padding: 5px 12px 5px 6px; }
+      .speaker-btn { width: 38px; height: 38px; }
+      .listen-text { font-size: 0.98rem; }
+      .review-grid { gap: 7px; }
+      .review-card svg { width: 44px; height: 44px; }
+      .review-card span { font-size: 0.82rem; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <!-- Sunny Outdoor Trailhead Scene -->
+    <svg class="scenery-bg" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5AC3FF"/>
+          <stop offset="58%" stop-color="#B8EBFF"/>
+          <stop offset="100%" stop-color="#F5FCFF"/>
+        </linearGradient>
+        <linearGradient id="meadowGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#6DD66A"/>
+          <stop offset="100%" stop-color="#41B252"/>
+        </linearGradient>
+        <linearGradient id="pathGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#F5DBA9"/>
+          <stop offset="100%" stop-color="#E4BD79"/>
+        </linearGradient>
+      </defs>
+
+      <rect width="1200" height="800" fill="url(#skyGrad)"/>
+
+      <!-- Smiling Golden Sun -->
+      <g class="sun-rays" opacity="0.68">
+        <rect x="1058" y="24" width="14" height="30" rx="7" fill="#FFE047"/>
+        <rect x="1058" y="154" width="14" height="30" rx="7" fill="#FFE047"/>
+        <rect x="985" y="97" width="30" height="14" rx="7" fill="#FFE047"/>
+        <rect x="1115" y="97" width="30" height="14" rx="7" fill="#FFE047"/>
+        <rect x="1006" y="45" width="14" height="28" rx="7" fill="#FFE047" transform="rotate(-45 1013 59)"/>
+        <rect x="1110" y="136" width="14" height="28" rx="7" fill="#FFE047" transform="rotate(-45 1117 150)"/>
+        <rect x="1110" y="45" width="14" height="28" rx="7" fill="#FFE047" transform="rotate(45 1117 59)"/>
+        <rect x="1006" y="136" width="14" height="28" rx="7" fill="#FFE047" transform="rotate(45 1013 150)"/>
+      </g>
+      <circle cx="1065" cy="104" r="44" fill="#FFE047" stroke="#3B2518" stroke-width="4"/>
+      <circle cx="1051" cy="99" r="3.8" fill="#3B2518"/>
+      <circle cx="1079" cy="99" r="3.8" fill="#3B2518"/>
+      <ellipse cx="1044" cy="108" rx="5.5" ry="3.2" fill="#FF9AA2" opacity="0.75"/>
+      <ellipse cx="1086" cy="108" rx="5.5" ry="3.2" fill="#FF9AA2" opacity="0.75"/>
+      <path d="M1055,112 Q1065,122 1075,112" fill="none" stroke="#3B2518" stroke-width="3.2" stroke-linecap="round"/>
+
+      <!-- Drifting Fluffy Clouds -->
+      <g class="cloud cloud-1" transform="translate(80, 92)" opacity="0.96">
+        <path d="M25,52 C6,52 0,36 12,26 C12,8 36,2 48,14 C56,-2 88,-2 96,16 C116,14 128,32 118,46 C114,52 104,52 96,52 Z" fill="#FFFFFF" stroke="#CBE9F8" stroke-width="3"/>
+      </g>
+      <g class="cloud cloud-2" transform="translate(460, 140) scale(0.86)" opacity="0.92">
+        <path d="M25,52 C6,52 0,36 12,26 C12,8 36,2 48,14 C56,-2 88,-2 96,16 C116,14 128,32 118,46 C114,52 104,52 96,52 Z" fill="#FFFFFF" stroke="#CBE9F8" stroke-width="3"/>
+      </g>
+      <g class="cloud cloud-3" transform="translate(830, 68) scale(0.75)" opacity="0.9">
+        <path d="M25,52 C6,52 0,36 12,26 C12,8 36,2 48,14 C56,-2 88,-2 96,16 C116,14 128,32 118,46 C114,52 104,52 96,52 Z" fill="#FFFFFF" stroke="#CBE9F8" stroke-width="3"/>
+      </g>
+
+      <!-- Hills & Pines -->
+      <path d="M-40,460 Q220,310 520,415 T1240,385 L1240,820 L-40,820 Z" fill="#92DF8F"/>
+      <g fill="#69B873" opacity="0.82">
+        <polygon points="150,390 128,430 172,430"/><polygon points="150,365 133,400 167,400"/>
+        <polygon points="205,400 185,440 225,440"/><polygon points="205,378 190,412 220,412"/>
+        <polygon points="940,385 918,430 962,430"/><polygon points="940,358 923,396 957,396"/>
+        <polygon points="1005,402 987,438 1023,438"/><polygon points="1005,382 992,412 1018,412"/>
+      </g>
+      <path d="M-40,515 Q320,400 660,485 T1240,455 L1240,820 L-40,820 Z" fill="#6ED26D"/>
+      <path d="M-40,565 Q280,505 600,535 T1240,530 L1240,820 L-40,820 Z" fill="url(#meadowGrad)"/>
+      <ellipse cx="600" cy="560" rx="220" ry="72" fill="url(#pathGrad)" opacity="0.74"/>
+      <ellipse cx="600" cy="560" rx="190" ry="56" fill="#FBE8C5" opacity="0.58"/>
+
+      <!-- Meadow Flowers -->
+      <g>
+        <g transform="translate(120, 705)">
+          <circle cx="0" cy="-7" r="5" fill="#FFF"/><circle cx="7" cy="0" r="5" fill="#FFF"/>
+          <circle cx="0" cy="7" r="5" fill="#FFF"/><circle cx="-7" cy="0" r="5" fill="#FFF"/>
+          <circle cx="0" cy="0" r="5" fill="#FFD23F"/>
+        </g>
+        <g transform="translate(260, 738) scale(0.85)">
+          <circle cx="0" cy="-7" r="5" fill="#FFB3C6"/><circle cx="7" cy="0" r="5" fill="#FFB3C6"/>
+          <circle cx="0" cy="7" r="5" fill="#FFB3C6"/><circle cx="-7" cy="0" r="5" fill="#FFB3C6"/>
+          <circle cx="0" cy="0" r="4.5" fill="#FFE047"/>
+        </g>
+        <g transform="translate(945, 725)">
+          <circle cx="0" cy="-7" r="5" fill="#FFF"/><circle cx="7" cy="0" r="5" fill="#FFF"/>
+          <circle cx="0" cy="7" r="5" fill="#FFF"/><circle cx="-7" cy="0" r="5" fill="#FFF"/>
+          <circle cx="0" cy="0" r="5" fill="#FFD23F"/>
+        </g>
+        <g transform="translate(1075, 695) scale(0.9)">
+          <circle cx="0" cy="-7" r="5" fill="#C7E9FF"/><circle cx="7" cy="0" r="5" fill="#C7E9FF"/>
+          <circle cx="0" cy="7" r="5" fill="#C7E9FF"/><circle cx="-7" cy="0" r="5" fill="#C7E9FF"/>
+          <circle cx="0" cy="0" r="4.5" fill="#FFE047"/>
+        </g>
+      </g>
+    </svg>
+
+    <!-- Minimal Uncluttered Top HUD -->
+    <header class="hud-bar">
+      <div class="hud-left">
+        <div class="checklist-tray" id="checklist-tray" aria-label="Hiking checklist"></div>
+        <div class="progress-pill" id="progress-pill">0/6</div>
+      </div>
+
+      <div class="hud-controls">
+        <div class="mode-toggle" role="group" aria-label="Game mode">
+          <button type="button" class="mode-btn active" id="btn-mode-pack">Pack</button>
+          <button type="button" class="mode-btn" id="btn-mode-listen">Listen & Find</button>
+        </div>
+        <button type="button" class="icon-btn voice-pill" id="btn-voice-settings" title="Voice Settings" aria-label="Voice Settings">
+          <span aria-hidden="true">🎙️</span>
+          <span class="voice-label">Voice</span>
+        </button>
+        <button type="button" class="icon-btn" id="btn-sound" title="Mute or Unmute" aria-label="Toggle sound">
+          <svg id="sound-icon-on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3B2518" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FFD23F"/>
+            <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+            <path d="M18.8 5.5a9.2 9.2 0 0 1 0 13"/>
+          </svg>
+          <svg id="sound-icon-off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8C7768" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#DDD"/>
+            <line x1="22" y1="9" x2="16" y2="15"/>
+            <line x1="16" y1="9" x2="22" y2="15"/>
+          </svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-reset" title="Reset Game" aria-label="Reset game">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#3B2518" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <polyline points="3 3 3 8 8 8"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Listen & Find Prompt Banner -->
+    <div id="listen-banner" aria-live="polite">
+      <button type="button" class="speaker-btn" id="btn-replay-prompt" title="Repeat Sound" aria-label="Repeat sound">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3B2518" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#FF7842"/>
+          <path d="M15.5 8.5a5 5 0 0 1 0 7"/>
+          <path d="M18.8 5.5a9.2 9.2 0 0 1 0 13"/>
+        </svg>
+      </button>
+      <div class="listen-text">Find the <span class="listen-word" id="listen-target-word">shoes</span>!</div>
+    </div>
+
+    <!-- Main Interactive Playfield -->
+    <main id="playfield">
+      <div id="backpack-zone">
+        <div class="drop-ring"></div>
+        <div id="speech-bubble"></div>
+        <svg id="backpack-svg" viewBox="0 0 300 320" aria-label="Open hiking backpack">
+          <ellipse cx="150" cy="296" rx="108" ry="18" fill="rgba(59,37,24,0.22)"/>
+          <path d="M52,165 C28,165 24,185 26,232 C28,258 46,266 64,264 L64,168 Z" fill="#23B2B8" stroke="#3B2518" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M248,165 C272,165 276,185 274,232 C272,258 254,266 236,264 L236,168 Z" fill="#23B2B8" stroke="#3B2518" stroke-width="5" stroke-linejoin="round"/>
+          <path d="M118,52 C118,22 182,22 182,52" fill="none" stroke="#3B2518" stroke-width="14" stroke-linecap="round"/>
+          <path d="M118,52 C118,22 182,22 182,52" fill="none" stroke="#23B2B8" stroke-width="6" stroke-linecap="round"/>
+          <rect x="52" y="72" width="196" height="220" rx="58" fill="#FF7842" stroke="#3B2518" stroke-width="6" stroke-linejoin="round"/>
+          <path d="M56,225 C56,272 86,289 150,289 C214,289 244,272 244,225 L244,238 C244,272 214,289 150,289 C86,289 56,272 56,238 Z" fill="#E05A28"/>
+          <path d="M78,125 C78,108 88,96 102,92" fill="none" stroke="#FFB08D" stroke-width="8" stroke-linecap="round"/>
+          <ellipse cx="150" cy="100" rx="76" ry="30" fill="#4A2D1E" stroke="#3B2518" stroke-width="5"/>
+          <ellipse cx="150" cy="106" rx="64" ry="18" fill="#321C11"/>
+          <path d="M74,104 C92,130 208,130 226,104" fill="none" stroke="#FF9B70" stroke-width="6" stroke-linecap="round"/>
+          <rect x="92" y="128" width="22" height="156" rx="8" fill="#E05A28" stroke="#3B2518" stroke-width="4.5"/>
+          <rect x="186" y="128" width="22" height="156" rx="8" fill="#E05A28" stroke="#3B2518" stroke-width="4.5"/>
+          <rect x="82" y="176" width="136" height="98" rx="30" fill="#27B9C0" stroke="#3B2518" stroke-width="5"/>
+          <path d="M98,194 Q150,186 202,194" fill="none" stroke="#3B2518" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="10 6"/>
+          <path d="M98,214 C98,205 106,198 116,196" fill="none" stroke="#7AE8EE" stroke-width="6" stroke-linecap="round"/>
+          <circle cx="198" cy="196" r="7" fill="#FFD23F" stroke="#3B2518" stroke-width="3.5"/>
+          <circle cx="150" cy="232" r="28" fill="#FFF7DF" stroke="#3B2518" stroke-width="4"/>
+          <circle cx="140" cy="227" r="4" fill="#3B2518"/>
+          <circle cx="160" cy="227" r="4" fill="#3B2518"/>
+          <circle cx="139" cy="225.5" r="1.4" fill="#FFF"/>
+          <circle cx="159" cy="225.5" r="1.4" fill="#FFF"/>
+          <ellipse cx="132" cy="235" rx="5" ry="3.2" fill="#FF9AA2" opacity="0.8"/>
+          <ellipse cx="168" cy="235" rx="5" ry="3.2" fill="#FF9AA2" opacity="0.8"/>
+          <path d="M142,237 Q150,246 158,237" fill="none" stroke="#3B2518" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="88" y="148" width="30" height="22" rx="6" fill="#FFD23F" stroke="#3B2518" stroke-width="4"/>
+          <rect x="96" y="154" width="14" height="10" rx="3" fill="#FFF3B0"/>
+          <rect x="182" y="148" width="30" height="22" rx="6" fill="#FFD23F" stroke="#3B2518" stroke-width="4"/>
+          <rect x="190" y="154" width="14" height="10" rx="3" fill="#FFF3B0"/>
+          <g id="bp-flap-group">
+            <path d="M68,86 C68,42 232,42 232,86 C232,96 224,104 212,104 C178,116 122,116 88,104 C76,104 68,96 68,86 Z" fill="#FF8E5C" stroke="#3B2518" stroke-width="5.5" stroke-linejoin="round"/>
+            <path d="M98,66 C125,52 175,52 202,66" fill="none" stroke="#FFC0A3" stroke-width="6" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+
+      <div id="items-layer"></div>
+      <div class="sparkle-layer" id="sparkle-layer"></div>
+    </main>
+
+    <!-- Start Splash Overlay -->
+    <div class="overlay" id="start-overlay">
+      <div class="modal-card">
+        <h1 class="game-title">Pack for a Hike!</h1>
+        <p class="subtitle">Drag the 6 hiking things into the backpack!</p>
+        <div class="preview-strip" id="start-preview-strip"></div>
+        <div>
+          <div class="start-mode-row" role="group" aria-label="Choose game mode">
+            <button type="button" class="start-mode-btn active" id="start-mode-pack">Pack Mode</button>
+            <button type="button" class="start-mode-btn" id="start-mode-listen">Listen & Find</button>
+          </div>
+        </div>
+        <button type="button" class="big-btn" id="btn-play">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="#FFFFFF" stroke="#3B2518" stroke-width="2" stroke-linejoin="round">
+            <polygon points="6 4 20 12 6 20 6 4"/>
+          </svg>
+          Let's Pack!
+        </button>
+      </div>
+    </div>
+
+    <!-- Victory Review Overlay -->
+    <div class="overlay hidden" id="victory-overlay">
+      <div class="modal-card">
+        <div class="victory-backpack" id="victory-backpack-icon"></div>
+        <h2 class="game-title">Hooray! All Packed!</h2>
+        <p class="subtitle">Tap any sticker to hear its English name!</p>
+        <div class="review-grid" id="victory-review-grid"></div>
+        <div class="victory-actions">
+          <button type="button" class="big-btn secondary" id="btn-try-listen">Try Listen & Find!</button>
+          <button type="button" class="big-btn" id="btn-play-again">Play Again!</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Voice Settings Modal -->
+    <div class="overlay hidden" id="voice-overlay">
+      <div class="modal-card voice-modal">
+        <div class="voice-modal-header">
+          <h2 class="voice-modal-title">🎙️ Voice Settings</h2>
+          <button type="button" class="close-btn" id="btn-close-voice" aria-label="Close voice settings">✕</button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="voice-select">Pick a bright English voice</label>
+          <select id="voice-select" class="voice-select"></select>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Voice Tone</span>
+          <div class="pill-row" id="preset-row">
+            <button type="button" class="setting-pill active" data-preset="sunny">Sunny Kid</button>
+            <button type="button" class="setting-pill" data-preset="teacher">Happy Teacher</button>
+            <button type="button" class="setting-pill" data-preset="natural">Natural</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">Speed</span>
+          <div class="pill-row" id="speed-row">
+            <button type="button" class="setting-pill" data-speed="clear">Clear</button>
+            <button type="button" class="setting-pill active" data-speed="normal">Normal</button>
+            <button type="button" class="setting-pill" data-speed="peppy">Peppy</button>
+          </div>
+        </div>
+
+        <div class="voice-tip hidden" id="voice-tip">
+          Tip: Microsoft Edge or Chrome usually has the brightest natural voices!
+        </div>
+
+        <div style="text-align:center;">
+          <button type="button" class="big-btn secondary" id="btn-test-voice" style="width:100%;">
+            🔊 Test Voice
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <canvas id="confetti-canvas"></canvas>
+  </div>
+
+  <script>
+    /* =====================================================================
+       OPTIONAL CUSTOM MP3 AUDIO HOOK
+       Keep USE_CUSTOM_AUDIO = false (default) so zero 404 errors occur.
+       Flip to true if you record your own bright studio MP3 clips and put
+       them in an /audio folder next to index.html.
+    ===================================================================== */
+    const USE_CUSTOM_AUDIO = false;
+    const CUSTOM_AUDIO_FILES = {
+      shoes: 'audio/shoes.mp3',
+      hat: 'audio/hat.mp3',
+      jacket: 'audio/jacket.mp3',
+      raincoat: 'audio/raincoat.mp3',
+      water_bottle: 'audio/water_bottle.mp3',
+      snacks: 'audio/snacks.mp3',
+      duck: 'audio/duck.mp3',
+      pillow: 'audio/pillow.mp3',
+      slippers: 'audio/slippers.mp3',
+      dino: 'audio/dino.mp3'
+    };
+
+    /* =====================================================================
+       1. CUSTOM INLINE SVG DIE-CUT STICKER CLIPART
+    ===================================================================== */
+    const ITEMS_DATA = [
+      {
+        id: 'shoes',
+        label: 'Shoes',
+        speakWord: 'Shoes',
+        cheer: 'Yay! Shoes!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <g transform="translate(-8, -8) scale(0.92)">
+            <path d="M18,74 C18,56 32,44 48,44 L62,44 C70,44 74,58 84,64 C98,70 104,76 104,84 L104,90 C104,96 98,100 90,100 L26,100 C18,100 14,94 14,88 Z" fill="#E07A3A" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+            <rect x="14" y="88" width="90" height="14" rx="7" fill="#6F4A33" stroke="#3B2518" stroke-width="4.2"/>
+          </g>
+          <path d="M22,72 C22,52 34,40 50,40 L64,40 C72,40 76,55 88,62 C102,68 108,76 108,84 L108,92 C108,98 102,102 94,102 L28,102 C20,102 18,95 18,88 Z" fill="#F4A261" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M36,42 C42,36 58,36 66,42 L64,51 L38,51 Z" fill="#FFE8D6" stroke="#3B2518" stroke-width="4" stroke-linejoin="round"/>
+          <line x1="62" y1="52" x2="72" y2="56" stroke="#52B788" stroke-width="5" stroke-linecap="round"/>
+          <line x1="68" y1="60" x2="78" y2="64" stroke="#52B788" stroke-width="5" stroke-linecap="round"/>
+          <line x1="74" y1="68" x2="84" y2="71" stroke="#52B788" stroke-width="5" stroke-linecap="round"/>
+          <rect x="18" y="88" width="90" height="16" rx="8" fill="#7D5236" stroke="#3B2518" stroke-width="4.5"/>
+          <path d="M30,104 L30,100 M48,104 L48,100 M66,104 L66,100 M84,104 L84,100" stroke="#3B2518" stroke-width="4" stroke-linecap="round"/>
+          <path d="M32,68 Q38,56 49,54" fill="none" stroke="#FFF2E3" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'hat',
+        label: 'Hat',
+        speakWord: 'Hat',
+        cheer: 'Awesome! Hat!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <ellipse cx="60" cy="76" rx="52" ry="18" fill="#F3D5A5" stroke="#3B2518" stroke-width="4.5"/>
+          <ellipse cx="60" cy="78" rx="44" ry="12" fill="#E6BF86" opacity="0.65"/>
+          <path d="M28,74 C28,36 40,26 60,26 C80,26 92,36 92,74 Z" fill="#F9E5C0" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M28,62 Q60,72 92,62 L92,74 Q60,84 28,74 Z" fill="#23B2B8" stroke="#3B2518" stroke-width="4"/>
+          <path d="M20,76 Q60,92 100,76" fill="none" stroke="#C69C6D" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 6"/>
+          <path d="M40,46 Q46,35 58,34" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.85"/>
+        </svg>`
+      },
+      {
+        id: 'jacket',
+        label: 'Jacket',
+        speakWord: 'Jacket',
+        cheer: 'Woohoo! Jacket!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M36,34 L12,68 C9,73 12,80 18,82 L28,85 L44,58" fill="#3B82F6" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M84,34 L108,68 C111,73 108,80 102,82 L92,85 L76,58" fill="#3B82F6" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <rect x="30" y="28" width="60" height="72" rx="18" fill="#4DA1FF" stroke="#3B2518" stroke-width="4.5"/>
+          <path d="M32,52 Q60,57 88,52" fill="none" stroke="#2B7AD4" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M32,74 Q60,79 88,74" fill="none" stroke="#2B7AD4" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M40,26 C40,17 80,17 80,26 C80,35 72,38 60,38 C48,38 40,35 40,26 Z" fill="#2B7AD4" stroke="#3B2518" stroke-width="4.2"/>
+          <line x1="60" y1="36" x2="60" y2="99" stroke="#3B2518" stroke-width="4"/>
+          <rect x="55" y="42" width="10" height="12" rx="3" fill="#FF7842" stroke="#3B2518" stroke-width="3"/>
+          <path d="M40,78 L50,86" stroke="#3B2518" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M80,78 L70,86" stroke="#3B2518" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M39,40 L48,40" stroke="#BCE0FF" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'raincoat',
+        label: 'Raincoat',
+        speakWord: 'Raincoat',
+        cheer: 'Great job! Raincoat!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M36,34 C36,12 84,12 84,34 Z" fill="#FFD23F" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M44,32 C44,18 76,18 76,32" fill="#FFF0A8" stroke="#3B2518" stroke-width="3.2"/>
+          <path d="M34,38 L12,72 C9,77 14,84 22,84 L30,82 L44,58" fill="#F4C427" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M86,38 L108,72 C111,77 106,84 98,84 L90,82 L76,58" fill="#F4C427" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M34,34 L86,34 L94,102 C94,106 88,108 82,108 L38,108 C32,108 26,106 26,102 Z" fill="#FFE047" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <line x1="60" y1="34" x2="60" y2="108" stroke="#3B2518" stroke-width="3.8"/>
+          <circle cx="52" cy="50" r="4.5" fill="#EF4444" stroke="#3B2518" stroke-width="2.5"/>
+          <circle cx="52" cy="68" r="4.5" fill="#EF4444" stroke="#3B2518" stroke-width="2.5"/>
+          <circle cx="52" cy="86" r="4.5" fill="#EF4444" stroke="#3B2518" stroke-width="2.5"/>
+          <rect x="34" y="78" width="16" height="14" rx="4" fill="#F4C427" stroke="#3B2518" stroke-width="3"/>
+          <rect x="70" y="78" width="16" height="14" rx="4" fill="#F4C427" stroke="#3B2518" stroke-width="3"/>
+          <path d="M40,44 L40,56" stroke="#FFF9D6" stroke-width="5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'water_bottle',
+        label: 'Water Bottle',
+        speakWord: 'Water bottle',
+        cheer: 'Sweet! Water bottle!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M48,18 C48,8 72,8 72,18" fill="none" stroke="#3B2518" stroke-width="5" stroke-linecap="round"/>
+          <rect x="42" y="18" width="36" height="18" rx="7" fill="#1D4E89" stroke="#3B2518" stroke-width="4.2"/>
+          <rect x="54" y="12" width="14" height="10" rx="4" fill="#2FA4F5" stroke="#3B2518" stroke-width="3"/>
+          <rect x="36" y="34" width="48" height="74" rx="18" fill="#2EC4B6" stroke="#3B2518" stroke-width="4.5"/>
+          <path d="M36,88 C36,102 44,108 60,108 C76,108 84,102 84,88 L84,92 C84,102 76,108 60,108 C44,108 36,102 36,92 Z" fill="#1FA195"/>
+          <path d="M60,55 C60,55 48,70 48,78 C48,85 53.5,90 60,90 C66.5,90 72,85 72,78 C72,70 60,55 60,55 Z" fill="#FFFFFF" stroke="#3B2518" stroke-width="3.2" stroke-linejoin="round"/>
+          <circle cx="56" cy="79" r="3" fill="#7CE8DF"/>
+          <path d="M45,46 L45,70" stroke="#9BF6EE" stroke-width="5.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'snacks',
+        label: 'Snacks',
+        speakWord: 'Snacks',
+        cheer: 'Yummy! Snacks!',
+        correct: true,
+        svg: `<svg viewBox="0 0 120 120">
+          <rect x="34" y="20" width="22" height="24" rx="5" fill="#F6BD60" stroke="#3B2518" stroke-width="3.8" transform="rotate(-14 45 32)"/>
+          <circle cx="44" cy="30" r="2" fill="#9E622B"/>
+          <circle cx="58" cy="24" r="10" fill="#E99A3B" stroke="#3B2518" stroke-width="3.8"/>
+          <circle cx="58" cy="24" r="3.5" fill="#FFF"/>
+          <path d="M22,38 L78,38 L74,98 C74,103 69,106 64,106 L36,106 C31,106 26,103 26,98 Z" fill="#FF6B6B" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M22,38 L28,32 L35,38 L42,32 L50,38 L58,32 L65,38 L72,32 L78,38" fill="none" stroke="#3B2518" stroke-width="3.8" stroke-linejoin="round"/>
+          <rect x="32" y="54" width="36" height="26" rx="8" fill="#FFE66D" stroke="#3B2518" stroke-width="3.2"/>
+          <circle cx="44" cy="67" r="4" fill="#FF6B6B"/>
+          <circle cx="56" cy="67" r="4" fill="#FF6B6B"/>
+          <path d="M84,60 C86,52 90,50 92,50" fill="none" stroke="#3B2518" stroke-width="3.8" stroke-linecap="round"/>
+          <path d="M88,58 C95,52 103,54 103,54 C103,54 100,62 92,62 Z" fill="#52B788" stroke="#3B2518" stroke-width="3"/>
+          <circle cx="84" cy="82" r="22" fill="#EF476F" stroke="#3B2518" stroke-width="4.2"/>
+          <path d="M74,73 Q78,66 85,66" fill="none" stroke="#FFD6E0" stroke-width="4" stroke-linecap="round"/>
+        </svg>`
+      },
+      // ---------------- 4 Silly Distractors ----------------
+      {
+        id: 'duck',
+        label: 'Rubber Duck',
+        speakWord: 'Rubber duck',
+        oopsMsgs: [
+          "Oopsie! That's a rubber duck!",
+          "Quack quack! Not for a hike!"
+        ],
+        correct: false,
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M22,74 C16,58 26,48 42,50 C52,51 56,56 64,54 C74,50 90,52 96,64 C104,78 96,98 70,100 C44,102 28,96 22,74 Z" fill="#FFE047" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <circle cx="46" cy="40" r="22" fill="#FFE047" stroke="#3B2518" stroke-width="4.5"/>
+          <path d="M28,44 C18,44 12,48 16,53 C20,57 30,55 34,50 Z" fill="#FF7842" stroke="#3B2518" stroke-width="3.8" stroke-linejoin="round"/>
+          <circle cx="39" cy="36" r="4" fill="#3B2518"/>
+          <circle cx="37.8" cy="34.5" r="1.4" fill="#FFF"/>
+          <path d="M56,74 C66,68 78,70 84,78 C78,86 64,88 54,82 Z" fill="#FFD23F" stroke="#3B2518" stroke-width="3.5" stroke-linejoin="round"/>
+          <path d="M38,24 Q46,20 54,24" fill="none" stroke="#FFF7C2" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+      },
+      {
+        id: 'pillow',
+        label: 'Pillow',
+        speakWord: 'Pillow',
+        oopsMsgs: [
+          "Haha, not the pillow!",
+          "Oopsie! No napping on a hike!"
+        ],
+        correct: false,
+        svg: `<svg viewBox="0 0 120 120">
+          <path d="M18,34 C14,24 24,20 34,26 C48,30 72,30 86,26 C96,20 106,24 102,34 C96,50 96,70 102,86 C106,96 96,100 86,94 C72,90 48,90 34,94 C24,100 14,96 18,86 C24,70 24,50 18,34 Z" fill="#F8B4D9" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <path d="M30,40 Q60,46 90,40 Q92,60 90,80 Q60,74 30,80 Q28,60 30,40 Z" fill="#FCE2F0" stroke="#D97DB0" stroke-width="2.5" stroke-dasharray="6 5"/>
+          <path d="M60,50 L62.5,56 L69,57 L64,61.5 L65.5,68 L60,64.5 L54.5,68 L56,61.5 L51,57 L57.5,56 Z" fill="#FFE066" stroke="#3B2518" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M34,36 Q46,35 54,36" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.8"/>
+        </svg>`
+      },
+      {
+        id: 'slippers',
+        label: 'Slippers',
+        speakWord: 'Slippers',
+        oopsMsgs: [
+          "Silly! Try something for a hike!",
+          "Oopsie! Slippers stay at home!"
+        ],
+        correct: false,
+        svg: `<svg viewBox="0 0 120 120">
+          <!-- Back bunny slipper -->
+          <g transform="translate(-10,-12) scale(0.86)">
+            <ellipse cx="62" cy="78" rx="38" ry="18" fill="#C4B5FD" stroke="#3B2518" stroke-width="4.5"/>
+            <path d="M36,74 C36,52 72,52 72,74 Z" fill="#DDD6FE" stroke="#3B2518" stroke-width="4"/>
+          </g>
+          <!-- Front bunny slipper -->
+          <ellipse cx="64" cy="82" rx="42" ry="20" fill="#A78BFA" stroke="#3B2518" stroke-width="4.5"/>
+          <path d="M34,78 C34,50 76,50 76,78 Z" fill="#EDE9FE" stroke="#3B2518" stroke-width="4.2"/>
+          <!-- Cute floppy bunny ears -->
+          <ellipse cx="44" cy="44" rx="8" ry="17" fill="#EDE9FE" stroke="#3B2518" stroke-width="4" transform="rotate(-18 44 44)"/>
+          <ellipse cx="44" cy="44" rx="4" ry="10" fill="#FBCFE8" transform="rotate(-18 44 44)"/>
+          <ellipse cx="62" cy="42" rx="8" ry="17" fill="#EDE9FE" stroke="#3B2518" stroke-width="4" transform="rotate(14 62 42)"/>
+          <ellipse cx="62" cy="42" rx="4" ry="10" fill="#FBCFE8" transform="rotate(14 62 42)"/>
+          <circle cx="48" cy="66" r="3" fill="#3B2518"/>
+          <circle cx="62" cy="66" r="3" fill="#3B2518"/>
+          <circle cx="55" cy="71" r="3.2" fill="#F472B6"/>
+        </svg>`
+      },
+      {
+        id: 'dino',
+        label: 'Toy Dino',
+        speakWord: 'Toy dinosaur',
+        oopsMsgs: [
+          "Rawr! No toy dinosaur on a hike!",
+          "Oopsie! Silly dino!"
+        ],
+        correct: false,
+        svg: `<svg viewBox="0 0 120 120">
+          <!-- Cute bright green/teal toy dino -->
+          <path d="M38,44 L30,36 L44,36 Z" fill="#FFD23F" stroke="#3B2518" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M46,60 L36,54 L46,48 Z" fill="#FFD23F" stroke="#3B2518" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M44,74 L34,70 L44,64 Z" fill="#FFD23F" stroke="#3B2518" stroke-width="3" stroke-linejoin="round"/>
+          <!-- Tail & body -->
+          <path d="M22,86 C20,76 34,72 44,68 L44,36 C44,22 60,16 74,20 C88,22 96,30 94,42 C92,50 82,52 72,52 L72,62 C82,66 84,82 78,94 L78,104 L62,104 L62,92 L52,92 L52,104 L38,104 L38,94 C28,94 22,92 22,86 Z" fill="#34D399" stroke="#3B2518" stroke-width="4.5" stroke-linejoin="round"/>
+          <!-- Cream belly -->
+          <path d="M62,56 C72,60 76,74 70,86 L58,86 C60,74 58,64 62,56 Z" fill="#FEF3C7"/>
+          <!-- Happy eye & smile -->
+          <circle cx="72" cy="31" r="4" fill="#3B2518"/>
+          <circle cx="70.8" cy="29.8" r="1.4" fill="#FFF"/>
+          <path d="M74,40 Q82,42 88,38" fill="none" stroke="#3B2518" stroke-width="3" stroke-linecap="round"/>
+          <!-- Tiny arm -->
+          <path d="M70,62 L80,66" stroke="#3B2518" stroke-width="4.5" stroke-linecap="round"/>
+        </svg>`
+      }
+    ];
+
+    /* =====================================================================
+       2. BRIGHT, CHEERFUL VOICE ENGINE + SETTINGS
+    ===================================================================== */
+    const STORAGE_KEY = 'packForAHikeVoicePrefs_v2';
+    const voicePrefs = {
+      voiceURI: '',
+      preset: 'sunny',   // 'sunny' | 'teacher' | 'natural'
+      speed: 'normal'    // 'clear' | 'normal' | 'peppy'
+    };
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      if (saved.voiceURI) voicePrefs.voiceURI = saved.voiceURI;
+      if (['sunny', 'teacher', 'natural'].includes(saved.preset)) voicePrefs.preset = saved.preset;
+      if (['clear', 'normal', 'peppy'].includes(saved.speed)) voicePrefs.speed = saved.speed;
+    } catch (e) {}
+
+    let soundEnabled = true;
+    let activeUtterance = null; // Prevent GC mid-word
+    let speakTimer = null;
+    let sortedEnglishVoices = [];
+    let hasNeuralVoice = false;
+
+    const TOP_TIER_PATTERNS = [
+      /microsoft\s+ana/i, /microsoft\s+aria/i, /microsoft\s+jenny/i,
+      /microsoft\s+ava/i, /microsoft\s+emma/i, /google\s+us\s+english/i,
+      /google\s+uk\s+english\s+female/i
+    ];
+    const HIGH_TIER_PATTERNS = [
+      /\bsamantha\b/i, /\bnicky\b/i, /\bshelley\b/i, /\bsandy\b/i,
+      /\bkaren\b/i, /\bmoira\b/i, /\btessa\b/i, /\bfiona\b/i,
+      /\bvictoria\b/i, /\bkate\b/i, /\bserena\b/i, /\bchloe\b/i,
+      /\bellie\b/i, /\bzoe\b/i, /\bsalli\b/i, /\bjoanna\b/i,
+      /\bivy\b/i, /\bkendra\b/i
+    ];
+    const PENALTY_PATTERNS = [
+      /\b(david|mark|guy|george|daniel|richard|james|christopher|eric|roger|steffan|andrew|brian|liam|ryan|william|thomas|alex|fred|ralph|albert|zarvox|trinoids|whisper|bad news|good news|bahh|bells|boing|bubbles|cellos|deranged|organ|robot)\b/i
+    ];
+
+    function scoreVoice(v) {
+      const name = v.name || '';
+      const lang = v.lang || '';
+      let score = 0;
+
+      if (/^en-US/i.test(lang)) score += 12;
+      else if (/^en-(GB|AU|CA|NZ)/i.test(lang)) score += 8;
+
+      if (TOP_TIER_PATTERNS.some(re => re.test(name))) score += 100;
+      else if (/natural|neural|online/i.test(name) && !PENALTY_PATTERNS.some(re => re.test(name))) score += 85;
+      else if (HIGH_TIER_PATTERNS.some(re => re.test(name))) score += 50;
+      else if (/microsoft\s+zira/i.test(name)) score += 15;
+
+      if (/female/i.test(name)) score += 18;
+      if (/child|kid/i.test(name)) score += 30;
+      if (PENALTY_PATTERNS.some(re => re.test(name))) score -= 120;
+
+      return score;
+    }
+
+    function isNeuralOrChildVoice(v) {
+      if (!v) return false;
+      return /ana|aria|jenny|ava|emma|natural|neural|online|google\s+us\s+english|google\s+uk\s+english\s+female/i.test(v.name || '');
+    }
+
+    function refreshVoices() {
+      if (!('speechSynthesis' in window)) return;
+      const all = window.speechSynthesis.getVoices() || [];
+      const en = all.filter(v => /^en/i.test(v.lang || ''));
+      sortedEnglishVoices = en
+        .map(v => ({ voice: v, score: scoreVoice(v) }))
+        .sort((a, b) => b.score - a.score);
+
+      hasNeuralVoice = sortedEnglishVoices.some(item => isNeuralOrChildVoice(item.voice));
+      populateVoiceSelect();
+    }
+
+    function getSelectedVoice() {
+      if (voicePrefs.voiceURI) {
+        const match = sortedEnglishVoices.find(x => x.voice.voiceURI === voicePrefs.voiceURI);
+        if (match) return match.voice;
+      }
+      return sortedEnglishVoices.length > 0 ? sortedEnglishVoices[0].voice : null;
+    }
+
+    function getVoiceParams(voice) {
+      const isChild = voice && /microsoft\s+ana/i.test(voice.name || '');
+      const isModern = isNeuralOrChildVoice(voice);
+      let pitch = 1.16;
+      let rate = 1.02;
+
+      if (voicePrefs.preset === 'sunny') {
+        if (isChild) { pitch = 1.06; rate = 1.0; }
+        else if (isModern) { pitch = 1.16; rate = 1.02; }
+        else { pitch = 1.26; rate = 1.03; }
+      } else if (voicePrefs.preset === 'teacher') {
+        if (isModern) { pitch = 1.08; rate = 0.98; }
+        else { pitch = 1.16; rate = 0.98; }
+      } else {
+        pitch = 1.0;
+        rate = 0.96;
+      }
+
+      const speedMult =
+        voicePrefs.speed === 'clear' ? 0.92 :
+        voicePrefs.speed === 'peppy' ? 1.08 : 1.0;
+
+      return {
+        pitch: Math.min(1.45, Math.max(0.85, pitch)),
+        rate: Math.min(1.25, Math.max(0.82, rate * speedMult))
+      };
+    }
+
+    function populateVoiceSelect() {
+      const sel = document.getElementById('voice-select');
+      const tip = document.getElementById('voice-tip');
+      if (!sel) return;
+
+      const currentURI = voicePrefs.voiceURI || (sortedEnglishVoices[0]?.voice.voiceURI || '');
+      sel.innerHTML = '';
+
+      if (sortedEnglishVoices.length === 0) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Default Browser Voice';
+        sel.appendChild(opt);
+      } else {
+        sortedEnglishVoices.forEach(({ voice, score }) => {
+          const opt = document.createElement('option');
+          opt.value = voice.voiceURI;
+          const star = score >= 45 ? '⭐ ' : '';
+          opt.textContent = `${star}${voice.name} (${voice.lang})`;
+          if (voice.voiceURI === currentURI) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      if (tip) tip.classList.toggle('hidden', hasNeuralVoice);
+    }
+
+    function saveVoicePrefs() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(voicePrefs));
+      } catch (e) {}
+    }
+
+    function speak(text, opts = {}) {
+      if (!soundEnabled) return;
+
+      // Optional Custom MP3 hook (never runs when USE_CUSTOM_AUDIO is false)
+      if (USE_CUSTOM_AUDIO && opts.audioKey && CUSTOM_AUDIO_FILES[opts.audioKey]) {
+        const audio = new Audio(CUSTOM_AUDIO_FILES[opts.audioKey]);
+        audio.play().catch(() => speakTTS(text, opts));
+        return;
+      }
+
+      speakTTS(text, opts);
+    }
+
+    function speakTTS(text, opts = {}) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      clearTimeout(speakTimer);
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      speakTimer = setTimeout(() => {
+        try {
+          const utter = new SpeechSynthesisUtterance(text);
+          const voice = getSelectedVoice();
+          const params = getVoiceParams(voice);
+          utter.lang = voice?.lang || 'en-US';
+          if (voice) utter.voice = voice;
+          utter.pitch = params.pitch;
+          utter.rate = params.rate;
+          if (opts.onend) utter.onend = () => { activeUtterance = null; opts.onend(); };
+          else utter.onend = () => { activeUtterance = null; };
+          utter.onerror = () => { activeUtterance = null; if (opts.onend) opts.onend(); };
+          activeUtterance = utter;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          if (opts.onend) opts.onend();
+        }
+      }, 35);
+    }
+
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = refreshVoices;
+      // Short retry poll for Chrome/Edge async voice loading
+      let pollCount = 0;
+      const pollId = setInterval(() => {
+        pollCount++;
+        refreshVoices();
+        if (sortedEnglishVoices.length > 0 && (hasNeuralVoice || pollCount >= 8)) {
+          clearInterval(pollId);
+        }
+      }, 250);
+    }
+
+    /* =====================================================================
+       3. SPARKLING GLOCKENSPIEL / MARIMBA SOUND EFFECTS (Web Audio API)
+    ===================================================================== */
+    let audioCtx = null;
+
+    function unlockAudio() {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      refreshVoices();
+    }
+
+    function playTone(freq, duration, type = 'sine', volume = 0.14, delay = 0, slideTo = null) {
+      if (!soundEnabled || !audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo !== null) {
+        osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+      }
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.03);
+    }
+
+    function sfxClick() {
+      playTone(640, 0.055, 'sine', 0.1, 0, 820);
+    }
+
+    function sfxPickup() {
+      playTone(540, 0.085, 'sine', 0.12, 0, 880);
+    }
+
+    function sfxCorrect() {
+      // Sparkling glockenspiel major arpeggio: C6 -> E6 -> G6 -> C7
+      const notes = [1046.5, 1318.5, 1568.0, 2093.0];
+      notes.forEach((n, i) => {
+        playTone(n, 0.24, 'sine', 0.11, i * 0.065);
+        playTone(n * 2, 0.12, 'triangle', 0.035, i * 0.065);
+      });
+    }
+
+    function sfxBoing() {
+      // Playful lighthearted downward-upward cartoon boing
+      playTone(420, 0.13, 'sine', 0.12, 0, 230);
+      playTone(230, 0.18, 'sine', 0.12, 0.12, 390);
+    }
+
+    function sfxFanfare() {
+      const notes = [1046.5, 1318.5, 1568.0, 2093.0, 1568.0, 2093.0];
+      const delays = [0, 0.1, 0.2, 0.3, 0.48, 0.6];
+      const durs = [0.16, 0.16, 0.16, 0.26, 0.16, 0.5];
+      notes.forEach((n, i) => {
+        playTone(n, durs[i], 'sine', 0.12, delays[i]);
+        playTone(n * 1.5, durs[i] * 0.6, 'triangle', 0.03, delays[i]);
+      });
+    }
+
+    /* =====================================================================
+       4. GAME STATE & CORE LOGIC
+    ===================================================================== */
+    const state = {
+      mode: 'pack', // 'pack' | 'listen'
+      packedIds: new Set(),
+      listenTargetId: null,
+      listenWrongCount: 0,
+      homePositions: new Map(),
+      drag: null,
+      bubbleTimer: null
+    };
+
+    const playfield = document.getElementById('playfield');
+    const itemsLayer = document.getElementById('items-layer');
+    const backpackZone = document.getElementById('backpack-zone');
+    const speechBubble = document.getElementById('speech-bubble');
+    const checklistTray = document.getElementById('checklist-tray');
+    const progressPill = document.getElementById('progress-pill');
+    const sparkleLayer = document.getElementById('sparkle-layer');
+    const listenBanner = document.getElementById('listen-banner');
+    const listenTargetWord = document.getElementById('listen-target-word');
+    const startOverlay = document.getElementById('start-overlay');
+    const victoryOverlay = document.getElementById('victory-overlay');
+    const voiceOverlay = document.getElementById('voice-overlay');
+    const confettiCanvas = document.getElementById('confetti-canvas');
+
+    function buildChecklist() {
+      checklistTray.innerHTML = '';
+      ITEMS_DATA.filter(i => i.correct).forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'check-slot';
+        btn.id = `check-${item.id}`;
+        btn.title = item.label;
+        btn.setAttribute('aria-label', item.label);
+        btn.innerHTML = `
+          ${item.svg.replace('<svg ', '<svg class="mini-icon" ')}
+          <span class="replay-badge" aria-hidden="true">
+            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="#fff"/>
+              <path d="M16 9a4 4 0 0 1 0 6"/>
+            </svg>
+          </span>
+        `;
+        btn.addEventListener('click', () => {
+          if (!state.packedIds.has(item.id)) return;
+          unlockAudio();
+          sfxPickup();
+          speak(`${item.speakWord}!`, { audioKey: item.id });
+        });
+        checklistTray.appendChild(btn);
+      });
+    }
+
+    function buildStartPreview() {
+      const strip = document.getElementById('start-preview-strip');
+      strip.innerHTML = '';
+      ITEMS_DATA.filter(i => i.correct).forEach(item => {
+        const d = document.createElement('div');
+        d.className = 'preview-mini';
+        d.innerHTML = item.svg;
+        strip.appendChild(d);
+      });
+    }
+
+    function buildVictoryUI() {
+      document.getElementById('victory-backpack-icon').innerHTML =
+        document.getElementById('backpack-svg').outerHTML.replace('id="backpack-svg"', '');
+      const grid = document.getElementById('victory-review-grid');
+      grid.innerHTML = '';
+      ITEMS_DATA.filter(i => i.correct).forEach(item => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'review-card';
+        card.innerHTML = `${item.svg}<span>${item.label}</span>`;
+        card.addEventListener('click', () => {
+          unlockAudio();
+          sfxPickup();
+          card.classList.add('speaking');
+          speak(`${item.speakWord}!`, {
+            audioKey: item.id,
+            onend: () => card.classList.remove('speaking')
+          });
+          setTimeout(() => card.classList.remove('speaking'), 1100);
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function computeSlots(isPortrait) {
+      if (isPortrait) {
+        return [
+          [16, 16], [50, 14], [84, 16],
+          [16, 36],           [84, 36],
+          [16, 56],           [84, 56],
+          [18, 84], [50, 88], [82, 84]
+        ];
+      }
+      return [
+        [13, 21], [29, 17],
+        [11, 50], [26, 48],
+        [16, 80],
+        [71, 17], [87, 21],
+        [74, 48], [89, 50],
+        [84, 80]
+      ];
+    }
+
+    function renderItems(shouldShuffle = true) {
+      itemsLayer.innerHTML = '';
+      state.homePositions.clear();
+      const ordered = shouldShuffle ? shuffle(ITEMS_DATA) : ITEMS_DATA;
+      ordered.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'game-item';
+        el.dataset.id = item.id;
+        if (state.packedIds.has(item.id)) el.classList.add('packed');
+        el.innerHTML = `
+          <div class="sticker-wrap">${item.svg}</div>
+          <div class="item-label">${item.label}</div>
+        `;
+        attachPointerHandlers(el, item);
+        itemsLayer.appendChild(el);
+      });
+      layoutItems();
+    }
+
+    function layoutItems() {
+      const rect = playfield.getBoundingClientRect();
+      const w = rect.width;
+      const h = rect.height;
+      const isPortrait = w < 700 || h > w * 1.15;
+      const slots = computeSlots(isPortrait);
+      const topSafe = (state.mode === 'listen' ? (isPortrait ? 58 : 42) : 6);
+
+      Array.from(itemsLayer.querySelectorAll('.game-item')).forEach((el, idx) => {
+        const slot = slots[idx % slots.length];
+        const ew = el.offsetWidth || 96;
+        const eh = el.offsetHeight || 112;
+        const cx = (slot[0] / 100) * w;
+        const cy = topSafe + (slot[1] / 100) * (h - topSafe - 8);
+        const left = Math.max(6, Math.min(w - ew - 6, cx - ew / 2));
+        const top = Math.max(6, Math.min(h - eh - 6, cy - eh / 2));
+        const rot = ((idx % 2 === 0 ? -1 : 1) * (2 + (idx * 3) % 6));
+
+        state.homePositions.set(el.dataset.id, { left, top, rot });
+        if (!state.drag || state.drag.el !== el) {
+          el.style.left = `${left}px`;
+          el.style.top = `${top}px`;
+          el.style.transform = `rotate(${rot}deg)`;
+        }
+      });
+    }
+
+    function showBubble(text, kind = '', ms = 1750) {
+      clearTimeout(state.bubbleTimer);
+      speechBubble.textContent = text;
+      speechBubble.className = `show ${kind}`;
+      state.bubbleTimer = setTimeout(() => speechBubble.classList.remove('show'), ms);
+    }
+
+    function spawnSparkles(x, y) {
+      const colors = ['#FFE047', '#FF7842', '#24C95F', '#239DF2', '#FF6B9D'];
+      for (let i = 0; i < 14; i++) {
+        const sp = document.createElement('div');
+        sp.className = 'sparkle';
+        const angle = (Math.PI * 2 * i) / 14 + (Math.random() - 0.5) * 0.3;
+        const dist = 56 + Math.random() * 62;
+        sp.style.left = `${x - 12}px`;
+        sp.style.top = `${y - 12}px`;
+        sp.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
+        sp.style.setProperty('--dy', `${Math.sin(angle) * dist}px`);
+        sp.innerHTML = `<svg viewBox="0 0 24 24" fill="${colors[i % colors.length]}" stroke="#3B2518" stroke-width="1.8" stroke-linejoin="round">
+          <path d="M12 2l2.9 6.6L22 12l-7.1 3.4L12 22l-2.9-6.6L2 12l7.1-3.4z"/>
+        </svg>`;
+        sparkleLayer.appendChild(sp);
+        setTimeout(() => sp.remove(), 760);
+      }
+    }
+
+    function isOverBackpack(el) {
+      const bp = backpackZone.getBoundingClientRect();
+      const it = el.getBoundingClientRect();
+      const cx = it.left + it.width / 2;
+      const cy = it.top + it.height / 2;
+      const pad = 32;
+      return cx >= bp.left - pad && cx <= bp.right + pad && cy >= bp.top - pad && cy <= bp.bottom + pad;
+    }
+
+    function returnHome(el) {
+      const home = state.homePositions.get(el.dataset.id);
+      if (!home) return;
+      el.classList.add('returning');
+      el.style.left = `${home.left}px`;
+      el.style.top = `${home.top}px`;
+      el.style.transform = `rotate(${home.rot}deg)`;
+      setTimeout(() => el.classList.remove('returning'), 460);
+    }
+
+    function attachPointerHandlers(el, item) {
+      el.addEventListener('pointerdown', (e) => {
+        if (state.packedIds.has(item.id)) return;
+        e.preventDefault();
+        unlockAudio();
+        el.setPointerCapture(e.pointerId);
+        el.classList.remove('returning');
+        el.classList.add('dragging');
+
+        state.drag = {
+          el, item,
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          startLeft: parseFloat(el.style.left) || 0,
+          startTop: parseFloat(el.style.top) || 0,
+          moved: false
+        };
+
+        el.style.transform = 'scale(1.15) rotate(0deg)';
+        sfxPickup();
+        speak(`${item.speakWord}!`, { audioKey: item.id });
+      });
+
+      el.addEventListener('pointermove', (e) => {
+        if (!state.drag || state.drag.pointerId !== e.pointerId || state.drag.el !== el) return;
+        const dx = e.clientX - state.drag.startX;
+        const dy = e.clientY - state.drag.startY;
+        if (Math.hypot(dx, dy) > 8) state.drag.moved = true;
+
+        el.style.left = `${state.drag.startLeft + dx}px`;
+        el.style.top = `${state.drag.startTop + dy}px`;
+        el.style.transform = `scale(1.15) rotate(${Math.max(-12, Math.min(12, dx * 0.06))}deg)`;
+        backpackZone.classList.toggle('hover-active', isOverBackpack(el));
+      });
+
+      const endDrag = (e) => {
+        if (!state.drag || state.drag.pointerId !== e.pointerId || state.drag.el !== el) return;
+        const wasMoved = state.drag.moved;
+        state.drag = null;
+        el.classList.remove('dragging');
+        backpackZone.classList.remove('hover-active');
+
+        if (!wasMoved) {
+          returnHome(el);
+          el.classList.remove('item-wiggle');
+          void el.offsetWidth;
+          el.classList.add('item-wiggle');
+          showBubble(`${item.label}!`, '', 1200);
+          return;
+        }
+
+        if (isOverBackpack(el)) handleDrop(el, item);
+        else returnHome(el);
+      };
+
+      el.addEventListener('pointerup', endDrag);
+      el.addEventListener('pointercancel', endDrag);
+    }
+
+    function clearHints() {
+      itemsLayer.querySelectorAll('.game-item').forEach(el => el.classList.remove('hint-glow'));
+    }
+
+    function handleDrop(el, item) {
+      if (!item.correct) {
+        sfxBoing();
+        backpackZone.classList.remove('bp-wobble');
+        void backpackZone.offsetWidth;
+        backpackZone.classList.add('bp-wobble');
+        const msg = item.oopsMsgs[Math.floor(Math.random() * item.oopsMsgs.length)];
+        showBubble(msg, 'oops', 2100);
+        speak(msg);
+        returnHome(el);
+        return;
+      }
+
+      if (state.mode === 'listen' && state.listenTargetId && item.id !== state.listenTargetId) {
+        state.listenWrongCount++;
+        const target = ITEMS_DATA.find(i => i.id === state.listenTargetId);
+        sfxBoing();
+        backpackZone.classList.remove('bp-wobble');
+        void backpackZone.offsetWidth;
+        backpackZone.classList.add('bp-wobble');
+        const msg = `Let's find the ${target.speakWord.toLowerCase()} first!`;
+        showBubble(msg, 'oops', 2100);
+        speak(msg);
+        returnHome(el);
+
+        // Gentle wiggle hint after 2 wrong tries
+        if (state.listenWrongCount >= 2) {
+          const targetEl = itemsLayer.querySelector(`.game-item[data-id="${target.id}"]`);
+          if (targetEl) targetEl.classList.add('hint-glow');
+        }
+        return;
+      }
+
+      // Correct item packed!
+      state.packedIds.add(item.id);
+      state.listenWrongCount = 0;
+      clearHints();
+
+      const bpRect = backpackZone.getBoundingClientRect();
+      const pfRect = playfield.getBoundingClientRect();
+      const targetX = bpRect.left - pfRect.left + bpRect.width / 2 - el.offsetWidth / 2;
+      const targetY = bpRect.top - pfRect.top + bpRect.height * 0.25 - el.offsetHeight / 2;
+
+      el.style.left = `${targetX}px`;
+      el.style.top = `${targetY}px`;
+      el.style.transform = 'scale(0.32) rotate(12deg)';
+      el.classList.add('packed');
+
+      backpackZone.classList.remove('bp-bounce');
+      void backpackZone.offsetWidth;
+      backpackZone.classList.add('bp-bounce');
+
+      spawnSparkles(bpRect.left - pfRect.left + bpRect.width / 2, bpRect.top - pfRect.top + bpRect.height * 0.3);
+      sfxCorrect();
+      showBubble(item.cheer, 'good', 1650);
+      speak(item.cheer);
+
+      const slot = document.getElementById(`check-${item.id}`);
+      if (slot) slot.classList.add('packed');
+      progressPill.textContent = `${state.packedIds.size}/6`;
+
+      if (state.packedIds.size === 6) {
+        listenBanner.classList.remove('visible');
+        setTimeout(showVictory, 760);
+      } else if (state.mode === 'listen') {
+        setTimeout(pickNextListenTarget, 1200);
+      }
+    }
+
+    function pickNextListenTarget() {
+      clearHints();
+      state.listenWrongCount = 0;
+      const remaining = ITEMS_DATA.filter(i => i.correct && !state.packedIds.has(i.id));
+      if (remaining.length === 0) return;
+      const chosen = remaining[Math.floor(Math.random() * remaining.length)];
+      state.listenTargetId = chosen.id;
+      listenTargetWord.textContent = chosen.speakWord.toLowerCase();
+      listenBanner.classList.add('visible');
+      const prompt = Math.random() < 0.5
+        ? `Find the... ${chosen.speakWord.toLowerCase()}!`
+        : `Where is the... ${chosen.speakWord.toLowerCase()}?`;
+      speak(prompt);
+    }
+
+    function setMode(newMode) {
+      state.mode = newMode;
+      document.getElementById('btn-mode-pack').classList.toggle('active', newMode === 'pack');
+      document.getElementById('btn-mode-listen').classList.toggle('active', newMode === 'listen');
+      document.getElementById('start-mode-pack').classList.toggle('active', newMode === 'pack');
+      document.getElementById('start-mode-listen').classList.toggle('active', newMode === 'listen');
+      clearHints();
+      if (newMode === 'listen' && state.packedIds.size < 6 && startOverlay.classList.contains('hidden')) {
+        layoutItems();
+        pickNextListenTarget();
+      } else {
+        listenBanner.classList.remove('visible');
+        state.listenTargetId = null;
+        layoutItems();
+      }
+    }
+
+    /* =====================================================================
+       5. CONFETTI & VICTORY
+    ===================================================================== */
+    let confettiAnim = null;
+    function startConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+      const colors = ['#FF7842', '#FFE047', '#24C95F', '#239DF2', '#FF6B9D', '#B388FF'];
+      const parts = Array.from({ length: 95 }, () => ({
+        x: Math.random() * confettiCanvas.width,
+        y: -20 - Math.random() * confettiCanvas.height * 0.5,
+        w: 8 + Math.random() * 8,
+        h: 6 + Math.random() * 7,
+        color: colors[Math.floor(Math.random() * colors.length)],
+        vy: 2.3 + Math.random() * 3.4,
+        vx: (Math.random() - 0.5) * 2.2,
+        rot: Math.random() * 360,
+        vrot: (Math.random() - 0.5) * 8
+      }));
+      const ctx = confettiCanvas.getContext('2d');
+      function loop() {
+        ctx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        parts.forEach(p => {
+          p.y += p.vy; p.x += p.vx; p.rot += p.vrot;
+          if (p.y > confettiCanvas.height + 20) { p.y = -20; p.x = Math.random() * confettiCanvas.width; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          ctx.restore();
+        });
+        confettiAnim = requestAnimationFrame(loop);
+      }
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      loop();
+    }
+
+    function stopConfetti() {
+      if (confettiAnim) cancelAnimationFrame(confettiAnim);
+      confettiAnim = null;
+      confettiCanvas.getContext('2d').clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+    }
+
+    function showVictory() {
+      victoryOverlay.classList.remove('hidden');
+      sfxFanfare();
+      speak("Hooray! Your backpack is all packed! Let's go on a hike!");
+      startConfetti();
+    }
+
+    function resetGame() {
+      stopConfetti();
+      victoryOverlay.classList.add('hidden');
+      state.packedIds.clear();
+      state.listenWrongCount = 0;
+      progressPill.textContent = '0/6';
+      document.querySelectorAll('.check-slot').forEach(s => s.classList.remove('packed'));
+      clearHints();
+      renderItems(true);
+      if (state.mode === 'listen') pickNextListenTarget();
+      else listenBanner.classList.remove('visible');
+    }
+
+    /* =====================================================================
+       6. EVENT WIRING (Start, HUD, Voice Picker)
+    ===================================================================== */
+    function syncVoiceModalPills() {
+      document.querySelectorAll('#preset-row .setting-pill').forEach(b =>
+        b.classList.toggle('active', b.dataset.preset === voicePrefs.preset)
+      );
+      document.querySelectorAll('#speed-row .setting-pill').forEach(b =>
+        b.classList.toggle('active', b.dataset.speed === voicePrefs.speed)
+      );
+    }
+
+    document.getElementById('start-mode-pack').addEventListener('click', () => { unlockAudio(); sfxClick(); setMode('pack'); });
+    document.getElementById('start-mode-listen').addEventListener('click', () => { unlockAudio(); sfxClick(); setMode('listen'); });
+
+    document.getElementById('btn-play').addEventListener('click', () => {
+      unlockAudio();
+      sfxCorrect();
+      startOverlay.classList.add('hidden');
+      if (state.mode === 'listen') pickNextListenTarget();
+      else speak("Yay! Let's pack for a hike! Drag the hiking things into the backpack!");
+    });
+
+    document.getElementById('btn-mode-pack').addEventListener('click', () => { unlockAudio(); sfxClick(); setMode('pack'); });
+    document.getElementById('btn-mode-listen').addEventListener('click', () => { unlockAudio(); sfxClick(); setMode('listen'); });
+
+    document.getElementById('btn-sound').addEventListener('click', (e) => {
+      soundEnabled = !soundEnabled;
+      document.getElementById('sound-icon-on').style.display = soundEnabled ? 'block' : 'none';
+      document.getElementById('sound-icon-off').style.display = soundEnabled ? 'none' : 'block';
+      e.currentTarget.classList.toggle('off', !soundEnabled);
+      if (soundEnabled) { unlockAudio(); sfxClick(); }
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    document.getElementById('btn-reset').addEventListener('click', () => { unlockAudio(); sfxClick(); resetGame(); });
+
+    document.getElementById('btn-replay-prompt').addEventListener('click', () => {
+      unlockAudio();
+      sfxPickup();
+      const target = ITEMS_DATA.find(i => i.id === state.listenTargetId);
+      if (target) speak(`Find the... ${target.speakWord.toLowerCase()}!`);
+    });
+
+    document.getElementById('btn-try-listen').addEventListener('click', () => {
+      unlockAudio();
+      sfxClick();
+      setMode('listen');
+      resetGame();
+    });
+
+    document.getElementById('btn-play-again').addEventListener('click', () => {
+      unlockAudio();
+      sfxClick();
+      resetGame();
+    });
+
+    // Voice Settings Modal
+    document.getElementById('btn-voice-settings').addEventListener('click', () => {
+      unlockAudio();
+      sfxClick();
+      refreshVoices();
+      syncVoiceModalPills();
+      voiceOverlay.classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-voice').addEventListener('click', () => {
+      sfxClick();
+      voiceOverlay.classList.add('hidden');
+    });
+
+    voiceOverlay.addEventListener('click', (e) => {
+      if (e.target === voiceOverlay) voiceOverlay.classList.add('hidden');
+    });
+
+    document.getElementById('voice-select').addEventListener('change', (e) => {
+      voicePrefs.voiceURI = e.target.value;
+      saveVoicePrefs();
+    });
+
+    document.querySelectorAll('#preset-row .setting-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfxClick();
+        voicePrefs.preset = btn.dataset.preset;
+        syncVoiceModalPills();
+        saveVoicePrefs();
+      });
+    });
+
+    document.querySelectorAll('#speed-row .setting-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        sfxClick();
+        voicePrefs.speed = btn.dataset.speed;
+        syncVoiceModalPills();
+        saveVoicePrefs();
+      });
+    });
+
+    document.getElementById('btn-test-voice').addEventListener('click', () => {
+      unlockAudio();
+      sfxPickup();
+      speak("Yay! Let's pack our shoes and hat for a hike!");
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        layoutItems();
+        if (confettiAnim) {
+          confettiCanvas.width = window.innerWidth;
+          confettiCanvas.height = window.innerHeight;
+        }
+      }, 90);
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      buildChecklist();
+      buildStartPreview();
+      buildVictoryUI();
+      renderItems(true);
+      refreshVoices();
+    });
+  </script>
+</body>
+</html>
